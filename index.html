@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>SolydLok · SLU 6M Playground</title>
+  <link rel="stylesheet" href="style.css?v=coating2">
+  <script defer src="assets/vendor/three.js"></script>
+  <script defer src="assets/vendor/OrbitControls.js"></script>
+  <script defer src="pressure.js?v=lines4"></script>
+  <script defer src="photorealism.js?v=steel3"></script>
+  <script defer src="hardening.js?v=coating1"></script>
+  <script defer src="performance.js?v=layer1"></script>
+  <script defer src="coating.js?v=inside7"></script>
+  <script defer src="scene.js?v=coating1"></script>
+  <script defer src="script.js?v=world1"></script>
+</head>
+<body>
+<main>
+  <canvas aria-label="Муфта SLU 6M. Перетаскивайте для вращения, используйте колесо для изменения масштаба."></canvas>
+  <header><img src="assets/logo.svg" alt="SolydLok"><span>SLU 6M</span>
+    <button id="toggle" aria-controls="panel" aria-expanded="true" aria-label="Показать или скрыть настройки" title="Настройки">
+      <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+    </button>
+  </header>
+  <div class="transport">
+    <label for="turns">Отвинчивание гаек</label><output id="turnValue" for="turns">0,00 об.</output>
+    <input type="range" min="0" max="125" step="0.01" value="0" id="turns">
+    <div class="hint">ЛКМ — орбита · ПКМ — сдвиг · Колесо — зум · Двойной клик — сброс</div>
+  </div>
+</main>
+<aside id="panel">
+  <div class="bar"><h1>Playground</h1><button id="reset">Сбросить всё</button></div>
+  <section>
+    <details id="performancePanel">
+      <summary>Performance <output id="fps">—</output></summary>
+      <div class="bar perf-settings">
+        <label><input id="autoQuality" type="checkbox"> Автокачество</label>
+        <select id="targetRate" aria-label="Целевой FPS">
+          <option value="30">30 FPS</option><option value="60" selected>60 FPS</option><option value="120">120 FPS</option>
+        </select>
+      </div>
+      <div id="qualityState"></div>
+      <div class="meter"><i></i></div>
+      <dl id="frameStats"></dl>
+      <p class="perf-note">CPU — время JS и отправки команд. GPU — таймер WebGL. Память — оценка буферов и текстур, без драйвера.</p>
+      <button id="benchmark" type="button">Запустить тест</button>
+      <progress id="testProgress" max="1" value="0" hidden></progress>
+      <p id="testStatus" role="status">Тест временно отключает отдельные эффекты. Не меняйте сцену до завершения.</p>
+      <div id="testResults" hidden>
+        <h3>Стоимость эффектов</h3>
+        <dl id="costs"></dl>
+        <p id="costNote" class="perf-note"></p>
+        <h3>Требуемая мощность GPU</h3>
+        <dl id="profiles"></dl>
+        <p id="profileNote" class="perf-note"></p>
+      </div>
+    </details>
+  </section>
+  <section class="bar background">
+    <label for="backgroundColor">Цвет фона</label>
+    <input type="color" id="backgroundColor" value="#000000">
+    <input type="text" id="backgroundHex" aria-label="Цвет фона в HEX" value="#000000" maxlength="7" spellcheck="false">
+    <button id="backgroundReset">Сбросить</button>
+  </section>
+  <section>
+    <div class="bar"><h2>Камера</h2><button id="home">Сбросить</button></div>
+    <div class="coords">
+      <div>X<output id="camX"></output></div><div>Y<output id="camY"></output></div><div>Z<output id="camZ"></output></div>
+    </div>
+    <div class="bar sub">Blender · мм <output id="distance"></output></div>
+  </section>
+  <section>
+    <div class="bar"><h2>Вращение гаек</h2><button id="resetSpin">Сбросить</button></div>
+    <label class="param">Об/мин <input id="nutSpeed" type="range" min="0" max="30" step="0.5" value="1.5"><output id="nutRate" for="nutSpeed">1,5</output></label>
+    <div class="sub">После схода с резьбы · 0 — остановить</div>
+  </section>
+  <section>
+    <details id="photoControls" open>
+      <summary>Photorealism</summary>
+      <div class="options"></div>
+      <div class="adjustments"></div>
+      <div class="bar">
+        <button id="compare" type="button" aria-pressed="false">Показать до</button>
+        <button id="resetPhoto" type="button">Сбросить эффекты</button>
+      </div>
+    </details>
+  </section>
+  <section>
+    <details id="hardening">
+      <summary>Surface Hardening</summary>
+    </details>
+  </section>
+  <section>
+    <details id="coatingControls">
+      <summary>Покрытие резьбы</summary>
+      <button type="button" id="worldView">Ракурс «Мировое качество»</button>
+    </details>
+  </section>
+  <section>
+    <details id="pressureOptions">
+      <summary>Pressure Lines</summary>
+      <div class="options"></div>
+    </details>
+  </section>
+  <section class="lights">
+    <div class="bar"><h2>Источники света</h2><span>07</span></div>
+    <div id="sources"></div>
+  </section>
+  <div class="files">
+    <input id="presetFile" type="file" accept=".json,application/json" hidden>
+    <button id="load">Загрузить JSON ↑</button>
+    <button id="save">Скачать JSON ↓</button>
+  </div>
+  <div id="presetStatus" role="status"></div>
+</aside>
+</body>
+</html>
